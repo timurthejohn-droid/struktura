@@ -1,18 +1,35 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Link from "next/link";
 import { useReveal } from "./useReveal";
+import { PHONE_PATTERN, PHONE_PLACEHOLDER, formatPhone } from "./phoneMask";
 
+// Все три поля обязательны: имя, телефон (маска +7) и e-mail.
+// «Сообщение» — необязательное, растягивается по мере ввода.
+// Отправка пока не подключена: после проверки показываем экран «Запрос отправлен».
 const fields = [
-  { key: "name", label: "Имя", type: "text" },
-  { key: "phone", label: "Номер телефона", type: "tel" },
-  { key: "email", label: "E-mail", type: "email" },
-];
+  { key: "name", label: "Имя", type: "text", autoComplete: "name" },
+  { key: "phone", label: "Номер телефона", type: "tel", autoComplete: "tel" },
+  { key: "email", label: "E-mail", type: "email", autoComplete: "email" },
+] as const;
+
+const inputClass =
+  "block w-full border-0 border-b border-black/10 bg-transparent px-0 font-body text-sm text-ink outline-none transition-colors focus:border-orange";
 
 export default function ContactForm() {
   const revealRef = useReveal();
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "" });
   const [agreed, setAgreed] = useState(false);
   const [sent, setSent] = useState(false);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  // поле «Сообщение» растёт по высоте вместе с текстом — видно всё написанное
+  const autoGrow = () => {
+    const el = messageRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -57,7 +74,7 @@ export default function ContactForm() {
                       <span className="text-2xl text-white">✓</span>
                     </div>
                     <h3 className="font-mono text-lg uppercase tracking-[0.1em] text-ink">
-                      Заявка отправлена
+                      Запрос отправлен
                     </h3>
                     <p className="mt-3 font-body text-sm text-ink-soft">
                       Свяжемся с&nbsp;вами в&nbsp;течение рабочего дня
@@ -74,10 +91,25 @@ export default function ContactForm() {
                         </span>
                         <input
                           type={f.type}
+                          name={f.key}
                           required
-                          value={form[f.key as keyof typeof form]}
-                          onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}
-                          className="block h-8 w-full border-0 border-b border-black/10 bg-transparent px-0 font-body text-sm text-ink outline-none transition-colors focus:border-orange"
+                          autoComplete={f.autoComplete}
+                          value={form[f.key]}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              [f.key]: f.key === "phone" ? formatPhone(e.target.value) : e.target.value,
+                            })
+                          }
+                          {...(f.key === "phone"
+                            ? {
+                                inputMode: "tel" as const,
+                                placeholder: PHONE_PLACEHOLDER,
+                                pattern: PHONE_PATTERN,
+                                title: "Номер в формате +7 (XXX) XXX-XX-XX",
+                              }
+                            : {})}
+                          className={`${inputClass} h-8 placeholder:text-ink/25`}
                         />
                       </label>
                     ))}
@@ -86,10 +118,15 @@ export default function ContactForm() {
                         Сообщение
                       </span>
                       <textarea
+                        ref={messageRef}
+                        name="message"
                         rows={1}
                         value={form.message}
-                        onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        className="block h-8 w-full resize-none border-0 border-b border-black/10 bg-transparent px-0 font-body text-sm text-ink outline-none transition-colors focus:border-orange"
+                        onChange={(e) => {
+                          setForm({ ...form, message: e.target.value });
+                          autoGrow();
+                        }}
+                        className={`${inputClass} min-h-8 max-h-[320px] resize-y overflow-y-auto py-1.5 leading-5`}
                       />
                     </label>
                   </div>
@@ -100,7 +137,7 @@ export default function ContactForm() {
                       disabled={!agreed}
                       className="btn btn-orange"
                     >
-                      Оставить заявку
+                      Отправить запрос
                     </button>
 
                     <label className="flex max-w-[260px] items-start gap-[15px]">
@@ -112,8 +149,14 @@ export default function ContactForm() {
                         aria-label="Согласие на обработку персональных данных"
                       />
                       <span className="font-body text-[10px] leading-[13px] text-[#595959]">
-                        Я принимаю <span className="text-black">условия обработки</span>{" "}
-                        моих персональных данных и правила пользования сервисом
+                        Даю{" "}
+                        <Link href="/consent" target="_blank" className="text-black underline underline-offset-2 hover:text-orange">
+                          согласие на&nbsp;обработку персональных данных
+                        </Link>{" "}
+                        и&nbsp;подтверждаю, что ознакомлен(а) с&nbsp;
+                        <Link href="/privacy" target="_blank" className="text-black underline underline-offset-2 hover:text-orange">
+                          Политикой обработки персональных данных
+                        </Link>
                       </span>
                     </label>
                   </div>

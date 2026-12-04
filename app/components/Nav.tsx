@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 /* Все страницы сайта — плоским списком (помещается в высоту экрана) */
 const items = [
   { href: "/about", label: "О компании" },
-  { href: "/services", label: "Услуги" },
+  { href: "/services", label: "Модели реализации" },
   { href: "/projects", label: "Проекты" },
   { href: "/materials", label: "Материалы" },
   { href: "/digital", label: "Цифровая среда" },

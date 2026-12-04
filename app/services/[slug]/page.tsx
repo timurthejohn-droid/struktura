@@ -15,7 +15,7 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   const service = services.find((s) => s.slug === params.slug);
   if (!service) return {};
   return {
-    title: `${service.title} — услуги STRUKTURA+`,
+    title: `${service.title} — модели реализации STRUKTURA+`,
     description: service.short,
   };
 }
@@ -38,7 +38,7 @@ export default function ServiceDetailPage({ params }: { params: { slug: string }
               href="/services"
               className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-white/50 transition-colors hover:text-orange"
             >
-              ← Все услуги
+              ← Все модели реализации
             </Link>
 
             <div className="mt-10 grid gap-8 md:grid-cols-[auto_1fr] md:items-start md:gap-14">
