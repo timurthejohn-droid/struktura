@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import SectionHead from "../SectionHead";
 import { email, ROLE_EVENT, vacancies } from "./careersData";
 
@@ -146,7 +147,14 @@ export default function ResumeForm() {
                       aria-label="Согласие на обработку персональных данных"
                     />
                     <span className="font-body text-[11px] leading-[15px] text-ink/55">
-                      Я принимаю <span className="text-ink">условия обработки</span> моих персональных данных
+                      Даю{" "}
+                      <Link href="/consent" target="_blank" className="text-ink underline underline-offset-2 hover:text-orange">
+                        согласие на&nbsp;обработку персональных данных
+                      </Link>{" "}
+                      и&nbsp;подтверждаю, что ознакомлен(а) с&nbsp;
+                      <Link href="/privacy" target="_blank" className="text-ink underline underline-offset-2 hover:text-orange">
+                        Политикой обработки персональных данных
+                      </Link>
                     </span>
                   </label>
                 </div>

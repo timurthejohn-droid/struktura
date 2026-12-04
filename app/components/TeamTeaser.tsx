@@ -2,11 +2,14 @@
 import { useReveal } from "./useReveal";
 import SectionHead from "./SectionHead";
 
+// Роли — без цифр (по правкам): общая цифра команды стоит крупно выше
 const roles = [
-  { title: "BIM-инженеры", count: "18+" },
-  { title: "Конструкторы", count: "14+" },
-  { title: "Архитекторы", count: "12+" },
-  { title: "Производство", count: "26+" },
+  "BIM-инженеры",
+  "Архитекторы",
+  "Конструкторы",
+  "Производство",
+  "Монтажная команда",
+  "ИТР",
 ];
 
 export default function TeamTeaser({ index = "09" }: { index?: string }) {
@@ -39,9 +42,9 @@ export default function TeamTeaser({ index = "09" }: { index?: string }) {
 
             <div className="grid grid-cols-2" style={{ gap: 1, background: "var(--line-light)" }}>
               {roles.map((r) => (
-                <div key={r.title} className="p-6" style={{ background: "var(--paper)" }}>
-                  <div className="font-mono text-orange text-2xl mb-1">{r.count}</div>
-                  <p className="font-body text-ink-soft text-xs">{r.title}</p>
+                <div key={r} className="flex items-center gap-3 px-6 py-5" style={{ background: "var(--paper)" }}>
+                  <span className="h-1.5 w-1.5 shrink-0 bg-orange" aria-hidden />
+                  <p className="font-body text-ink text-sm">{r}</p>
                 </div>
               ))}
             </div>

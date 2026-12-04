@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import Preloader from "./components/Preloader";
+import CookieBanner from "./components/CookieBanner";
 
 export const metadata: Metadata = {
   title: "STRUKTURA — Разработчик и интегратор уникальных архитектурных решений",
@@ -54,6 +55,7 @@ window.addEventListener('load',function(){
       <body className="antialiased">
         <Preloader />
         {children}
+        <CookieBanner />
       </body>
     </html>
   );
