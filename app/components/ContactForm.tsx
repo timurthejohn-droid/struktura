@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useReveal } from "./useReveal";
 import { PHONE_PATTERN, PHONE_PLACEHOLDER, formatPhone } from "./phoneMask";
 
-// Все три поля обязательны: имя, телефон (маска +7) и e-mail.
+// Обязательны имя и хотя бы один способ связи — телефон (маска +7) или e-mail.
+// Заполненное поле проверяется всегда: телефон — полный номер, e-mail — корректный адрес.
 // «Сообщение» — необязательное, растягивается по мере ввода.
 // Отправка пока не подключена: после проверки показываем экран «Запрос отправлен».
 const fields = [
@@ -21,7 +22,9 @@ export default function ContactForm() {
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "" });
   const [agreed, setAgreed] = useState(false);
   const [sent, setSent] = useState(false);
+  const [contactError, setContactError] = useState(false);
   const messageRef = useRef<HTMLTextAreaElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
 
   // поле «Сообщение» растёт по высоте вместе с текстом — видно всё написанное
   const autoGrow = () => {
@@ -33,6 +36,12 @@ export default function ContactForm() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // ни телефона, ни почты — не отправляем, подсвечиваем оба поля
+    if (!form.phone.trim() && !form.email.trim()) {
+      setContactError(true);
+      phoneRef.current?.focus();
+      return;
+    }
     setSent(true);
   };
 
@@ -84,23 +93,29 @@ export default function ContactForm() {
               ) : (
                 <form onSubmit={onSubmit} className="mt-20 md:mt-28">
                   <div className="space-y-[17px]">
-                    {fields.map((f) => (
+                    {fields.map((f) => {
+                      const isContact = f.key === "phone" || f.key === "email";
+                      return (
                       <label key={f.key} className="block">
                         <span className="block font-mono text-[12px] uppercase leading-10 tracking-[0.16em] text-black">
                           {f.label}
                         </span>
                         <input
+                          ref={f.key === "phone" ? phoneRef : undefined}
                           type={f.type}
                           name={f.key}
-                          required
+                          required={f.key === "name"}
                           autoComplete={f.autoComplete}
                           value={form[f.key]}
-                          onChange={(e) =>
+                          aria-invalid={isContact && contactError ? true : undefined}
+                          aria-describedby={isContact ? "contact-hint" : undefined}
+                          onChange={(e) => {
                             setForm({
                               ...form,
                               [f.key]: f.key === "phone" ? formatPhone(e.target.value) : e.target.value,
-                            })
-                          }
+                            });
+                            if (isContact) setContactError(false);
+                          }}
                           {...(f.key === "phone"
                             ? {
                                 inputMode: "tel" as const,
@@ -109,10 +124,26 @@ export default function ContactForm() {
                                 title: "Номер в формате +7 (XXX) XXX-XX-XX",
                               }
                             : {})}
-                          className={`${inputClass} h-8 placeholder:text-ink/25`}
+                          className={`${inputClass} h-8 placeholder:text-ink/25 ${
+                            isContact && contactError ? "!border-orange" : ""
+                          }`}
                         />
+                        {f.key === "email" && (
+                          <span
+                            id="contact-hint"
+                            role={contactError ? "alert" : undefined}
+                            className={`mt-2 block font-body text-[11px] leading-[14px] ${
+                              contactError ? "text-orange" : "text-ink/40"
+                            }`}
+                          >
+                            {contactError
+                              ? "Укажите телефон или e-mail, чтобы мы могли ответить"
+                              : "Достаточно телефона или e-mail"}
+                          </span>
+                        )}
                       </label>
-                    ))}
+                      );
+                    })}
                     <label className="block">
                       <span className="block font-mono text-[12px] uppercase leading-10 tracking-[0.16em] text-black">
                         Сообщение
