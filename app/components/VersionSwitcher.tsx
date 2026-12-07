@@ -7,7 +7,7 @@ type Version = { href: string; label: string };
 
 export const digitalVersions: Version[] = [
   { href: "/digital-v1", label: "V1" },
-  { href: "/digital-copy", label: "V2" },
+  { href: "/digital", label: "V2" },
   { href: "/digital-story", label: "V3" },
 ];
 
